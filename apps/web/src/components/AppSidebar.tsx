@@ -91,12 +91,19 @@ const AppSidebar = () => {
     ],
     teacher: [
       {
+        label: "Overview",
+        items: [
+          { icon: LayoutDashboard, label: "Dashboard", href: "/teacher/dashboard" },
+          { icon: ListChecks, label: "Quiz Attempts", href: "/teacher/quiz-attempts" },
+          { icon: Award, label: "Certificates", href: "/teacher/certificates" },
+        ],
+      },
+      {
         label: "Teaching",
         items: [
-          { icon: BookOpen, label: "Students", href: "/teacher/students" },
+          { icon: Users, label: "Students", href: "/teacher/students" },
           { icon: BookOpen, label: "Courses", href: "/teacher/courses" },
           { icon: Briefcase, label: "Bootcamps", href: "/teacher/bootcamps" },
-          { icon: Trophy, label: "Progress", href: "/teacher/progress" },
         ],
       },
       {

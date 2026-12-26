@@ -32,7 +32,7 @@ const UserCertificates = () => {
       enrolledCourses.map((course: Course) => [course._id, course.title])
     );
     return progressList
-      .filter((progress) => progress.overallProgress >= 100)
+      .filter((progress) => progress.overallProgress >= 1)
       .map((progress) => ({
         courseId: progress.courseId,
         title: courseTitleById.get(progress.courseId) || "Unknown Course",

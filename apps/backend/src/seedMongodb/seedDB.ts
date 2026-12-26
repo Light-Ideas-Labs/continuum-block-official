@@ -52,7 +52,10 @@ const seedCourseProgress = async () => {
 };
 
 export default async function seed() {
-  const uri = process.env.PRO_MONGO_URI || "mongodb+srv://admin:11b6n9yRhlJvmVa0@cluster0.b5vuw.mongodb.net/continuum-block?retryWrites=true&w=majority&family=4";
+  const uri = process.env.PRO_MONGO_URI;
+  if (!uri) {
+    throw new Error("PRO_MONGO_URI must be set to run the seed script - refusing to fall back to a hardcoded connection string.");
+  }
 
   try {
     await mongoose.connect(uri, {

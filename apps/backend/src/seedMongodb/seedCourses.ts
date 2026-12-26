@@ -5,7 +5,10 @@ dotenv.config();
 import CourseModel from "../modules/courses/model"; // Replace with the correct path to your Course model
 
 const seedCourses = async () => {
-  const uri = process.env.PRO_MONGO_URI || "mongodb://localhost:27017/yourDatabaseName";
+  const uri = process.env.PRO_MONGO_URI;
+  if (!uri) {
+    throw new Error("PRO_MONGO_URI must be set to run the seed script - refusing to fall back to a hardcoded connection string.");
+  }
 
   try {
     // Connect to MongoDB

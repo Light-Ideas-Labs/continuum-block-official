@@ -49,11 +49,11 @@ const DroppableComponent: React.FC = () => {
                       ref={draggableProvider.innerRef}
                       {...draggableProvider.draggableProps}
                       {...draggableProvider.dragHandleProps}
-                      className="course-item flex items-center justify-between p-3 bg-gray-100 rounded-lg shadow-sm"
+                      className="course-item flex items-center justify-between rounded-lg bg-customgreys-secondarybg p-3 shadow-sm"
                     >
                       <div className="flex items-center space-x-2">
-                        <GripVertical className="h-5 w-5 text-gray-500 cursor-move" />
-                        <p className="text-sm font-medium text-gray-800">
+                        <GripVertical className="h-5 w-5 cursor-move text-customgreys-dirtyGrey" />
+                        <p className="text-sm font-medium text-white-100">
                           {course.title}
                         </p>
                       </div>
@@ -65,7 +65,7 @@ const DroppableComponent: React.FC = () => {
                           onClick={() =>
                             dispatch(openCourseModal({ courseIndex: index }))
                           }
-                          className="text-blue-600 hover:text-blue-800"
+                          className="text-primary-400 hover:text-primary-300"
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -74,7 +74,7 @@ const DroppableComponent: React.FC = () => {
                           variant="ghost"
                           size="sm"
                           onClick={() => dispatch(deleteCourse(index))}
-                          className="text-red-600 hover:text-red-800"
+                          className="text-red-500 hover:text-red-400"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -84,7 +84,7 @@ const DroppableComponent: React.FC = () => {
                 </Draggable>
               ))
             ) : (
-              <p className="text-sm text-gray-500">No courses added yet.</p>
+              <p className="text-sm text-customgreys-dirtyGrey">No courses added yet.</p>
             )}
             {provided.placeholder}
           </div>

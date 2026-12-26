@@ -103,17 +103,14 @@ const BootcampEditor = () => {
   }, [bootcamp, methods, dispatch]);
 
   const onSubmit = async (data: BootcampFormData) => {
-    console.log("Form submission data:", data);
-
     try {
-      const formData = createBootcampFormData(data); // Create FormData
+      const formData = createBootcampFormData(data);
 
-      // Use the FormData with the mutation
       await updateBootcamp({ bootcampId: id, updateData: formData }).unwrap();
       refetch();
       toast.success("Bootcamp updated successfully!");
     } catch (error) {
-      console.log("Failed to update bootcamp:", error);
+      console.error("Failed to update bootcamp:", error);
       toast.error("Error updating bootcamp");
     }
   };
@@ -268,7 +265,7 @@ const BootcampEditor = () => {
                       </FormLabel>
                       <FormControl>
                         <div className="flex flex-col gap-4">
-                          <div className="border-dashed border-2 border-gray-300 p-4 rounded-lg text-center">
+                          <div className="rounded-lg border-2 border-dashed border-customgreys-dirtyGrey p-4 text-center">
                             <p>Drag & Drop your images here</p>
                             <Button variant="outline" className="mt-2" asChild>
                               <label>
@@ -290,7 +287,7 @@ const BootcampEditor = () => {
                           </div>
                           <div className="flex gap-4">
                             {preview && (
-                              <div className="w-1/2 bg-gray-100 p-4 rounded-lg flex items-center justify-center">
+                              <div className="flex w-1/2 items-center justify-center rounded-lg bg-customgreys-secondarybg p-4">
                                 <Image
                                   src={preview}
                                   alt="Preview Image"

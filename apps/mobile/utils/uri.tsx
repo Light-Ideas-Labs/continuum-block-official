@@ -1,1 +1,1 @@
-export const SERVER_URI = "https://lms-mobile-app-alde.onrender.com/api/v1";
+export const SERVER_URI = "https://continuum-block-official.onrender.com/api/v1";

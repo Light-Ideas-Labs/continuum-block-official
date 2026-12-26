@@ -89,6 +89,14 @@ declare global {
     dateTime?: string;
  }
 
+  interface TeacherCertificate {
+    courseId: string;
+    courseTitle: string;
+    userId: string;
+    studentName: string;
+    completedOn: string;
+  }
+
   interface Transaction {
     _id: string;
     userId: string;

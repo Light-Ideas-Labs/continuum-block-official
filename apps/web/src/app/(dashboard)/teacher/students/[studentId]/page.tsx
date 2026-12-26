@@ -37,7 +37,7 @@ const StatCard = ({
   icon: React.ElementType;
   accent: string;
 }) => (
-  <div className="relative overflow-hidden rounded-xl bg-customgreys-secondaryBg border border-customgreys-darkGrey p-5">
+  <div className="relative overflow-hidden rounded-xl bg-customgreys-secondarybg border border-customgreys-darkGrey p-5">
     <div className={`absolute top-0 right-0 w-16 h-16 rounded-bl-full opacity-10 ${accent}`} />
     <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg mb-3 ${accent} bg-opacity-15`}>
       <Icon size={16} className={accent.replace("bg-", "text-")} />

@@ -42,7 +42,6 @@ const Bootcamps = () => {
     };
   
     const handleDelete = async (bootcamp: Bootcamp) => {
-      console.log("Attempting to delete bootcamp with ID:", bootcamp._id);
       await deleteBootcamp(bootcamp._id).unwrap();
     };
   

@@ -5,7 +5,10 @@ dotenv.config();
 import Transaction from "../modules/transactions/model"; // Adjust path to the actual model file
 
 const seedTransactions = async () => {
-  const uri = process.env.PRO_MONGO_URI  || "mongodb://localhost:27017/yourDatabaseName";
+  const uri = process.env.PRO_MONGO_URI;
+  if (!uri) {
+    throw new Error("PRO_MONGO_URI must be set to run the seed script - refusing to fall back to a hardcoded connection string.");
+  }
 
   try {
     // Connect to MongoDB

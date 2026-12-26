@@ -4,6 +4,7 @@ import { getAuth } from "@clerk/express";
 
 import CourseProgress from "./model";
 import Course from "../courses/model";
+import User from "../users/model";
 import calculateOverallProgress from "../../utils/progressUtils"
 import { mergeSections } from "../../utils/mergeSections"
 
@@ -512,6 +513,58 @@ const updateUserCourseProgress = async (req: Request, res: Response): Promise<vo
 };
 
 
+const getTeacherCertificates = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { teacherId } = req.params;
+    const auth = getAuth(req);
+    if (!auth || auth.userId !== teacherId) {
+      res.status(403).json({ message: "Access denied" });
+      return;
+    }
+
+    const courses = await Course.find({ teacherId }).select("_id title").lean();
+    const courseIds = courses.map((c) => c._id);
+    const courseTitleById = new Map(courses.map((c) => [c._id.toString(), c.title]));
+
+    if (courseIds.length === 0) {
+      res.status(200).json({ message: "Certificates retrieved successfully", data: [] });
+      return;
+    }
+
+    // overallProgress is stored on a 0-1 scale (see getLearningLeaderboard's own
+    // Math.min(entry.overallProgress, 1) normalization), not 0-100.
+    const completions = await CourseProgress.find({
+      courseId: { $in: courseIds },
+      overallProgress: { $gte: 1 },
+    }).lean();
+
+    const userIds = [...new Set(completions.map((c) => c.userId))];
+    const users = await User.find({ clerkUserId: { $in: userIds } }).lean();
+    const userById = new Map(users.map((u) => [u.clerkUserId, `${u.firstName} ${u.lastName}`.trim()]));
+
+    const certificates = completions
+      .map((completion) => ({
+        courseId: completion.courseId,
+        courseTitle: courseTitleById.get(completion.courseId.toString()) || "Unknown Course",
+        userId: completion.userId,
+        studentName: userById.get(completion.userId) || completion.userId,
+        completedOn: completion.lastAccessedTimestamp,
+      }))
+      .sort((a, b) => new Date(b.completedOn).getTime() - new Date(a.completedOn).getTime());
+
+    res.status(200).json({
+      message: "Certificates retrieved successfully",
+      data: certificates,
+    });
+  } catch (error) {
+    console.error("Error fetching teacher certificates:", error);
+    res.status(500).json({
+      message: "An error occurred while fetching teacher certificates",
+      error,
+    });
+  }
+};
+
 export {
   getUserEnrolledCourses,
   getUserCourseProgress,
@@ -519,4 +572,5 @@ export {
   getLearningLeaderboard,
   getCourseLeaderboard,
   updateUserCourseProgress,
+  getTeacherCertificates,
 };

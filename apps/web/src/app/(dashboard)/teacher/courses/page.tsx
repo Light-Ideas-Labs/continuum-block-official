@@ -42,7 +42,6 @@ const Courses = () => {
   };
 
   const handleDelete = async (course: Course) => {
-    console.log("Attempting to delete course with ID:", course._id);      
     await deleteCourse(course._id).unwrap();
   };
 

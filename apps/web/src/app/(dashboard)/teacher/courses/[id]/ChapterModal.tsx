@@ -182,12 +182,12 @@ const ChapterModal = () => {
                         className="border-none bg-customgreys-darkGrey py-2 cursor-pointer"
                       />
                       {typeof value === "string" && value && (
-                        <div className="my-2 text-sm text-gray-600">
+                        <div className="my-2 text-sm text-customgreys-dirtyGrey">
                           Current video: {value.split("/").pop()}
                         </div>
                       )}
                       {value instanceof File && (
-                        <div className="my-2 text-sm text-gray-600">
+                        <div className="my-2 text-sm text-customgreys-dirtyGrey">
                           Selected file: {value.name}
                         </div>
                       )}

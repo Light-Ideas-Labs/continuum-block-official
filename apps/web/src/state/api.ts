@@ -350,6 +350,14 @@ export const api = createApi({
       providesTags: ["CourseProgress"],
     }),
 
+    getTeacherCertificates: build.query<TeacherCertificate[], string>({
+      query: (teacherId: string) => ({
+        url: `course-progress/teacher/${teacherId}/certificates`,
+        method: "GET",
+      }),
+      providesTags: ["CourseProgress"],
+    }),
+
     updateUserCourseProgress: build.mutation({
       query: ({ userId, courseId, progressData }: { userId: string; courseId: string; progressData: any }) => ({
         url: `course-progress/${userId}/courses/${courseId}`,
@@ -660,8 +668,9 @@ export const {
   useGetUserEnrolledCoursesQuery,
   useGetUserCourseProgressQuery,
   useGetUserCourseProgressBatchQuery,
-  useGetLearningLeaderboardQuery, 
-  useGetCourseLeaderboardQuery, 
+  useGetLearningLeaderboardQuery,
+  useGetCourseLeaderboardQuery,
+  useGetTeacherCertificatesQuery, 
   useUpdateUserCourseProgressMutation,
 
   useListMyNotesQuery,

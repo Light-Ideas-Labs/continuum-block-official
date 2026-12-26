@@ -6,6 +6,13 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage,} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { courseSchema } from "@/lib/schemas";
 import { centsToDollars, createCourseFormData, uploadAllVideos, } from "@/lib/utils";
 import { openSectionModal, openAddQuestionsModal, setSections } from "@/state";
@@ -25,7 +32,6 @@ import ResourcesManager from "./ResourcesManager";
 import DownloadsManager from "./DownloadsManager";
 import ScheduleManager from "./ScheduleManager";
 import DiscussionsManager from "./DiscussionsManager";
-import { set } from "zod";
 
 const CourseEditor = () => {
   const router = useRouter();
@@ -71,36 +77,14 @@ const CourseEditor = () => {
   }, [course, methods]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSubmit = async (data: CourseFormData) => {
-    console.log("Form submission data:", data);
-
     try {
-      // Use the sections directly from the Redux state (no quizQuestions merging needed)
-      let updatedSections = JSON.parse(JSON.stringify(sections));
-      console.log("Sections with quiz chapters before video upload:", JSON.stringify(updatedSections, null, 2));
+      const updatedSections = await uploadAllVideos(sections, id, getUploadVideoUrl);
+      const formData = createCourseFormData(data, updatedSections);
 
-      // Upload videos if necessary
-      updatedSections = await uploadAllVideos(sections, id, getUploadVideoUrl);
-      console.log("Updated sections data:", updatedSections);
-
-      const formData = createCourseFormData(data, updatedSections); // for the updated sections of the course
-      console.log("FormData to be sent to server:", Object.fromEntries(formData));
-
-      // const updateData = {
-      //   title: data.courseTitle,
-      //   description: data.courseDescription,
-      //   price: data.coursePrice, // Ensure this is a number already, maybe convert before sending
-      //   category: data.courseCategory,
-      //   status: data.courseStatus ? "Published" : "Draft",
-      //   image: data.courseImage, // This should be the image URL
-      //   sections: updatedSections, // Make sure this includes all sections and their chapters
-      // };
-
-      // console.log("Update data to be sent to server: ==>>", updateData);
-
-      await updateCourse({ courseId: id, updateData: formData }).unwrap(); // actual course update
+      await updateCourse({ courseId: id, updateData: formData }).unwrap();
       refetch();
     } catch (error) {
-      console.log("Failed to update course:", error);
+      console.error("Failed to update course:", error);
     }
   };
 
@@ -223,7 +207,7 @@ const CourseEditor = () => {
                       <FormControl>
                         <div className="flex flex-col gap-4">
                           {/* Drag & Drop or Browse Files Area */}
-                          <div className="border-dashed border-2 border-gray-300 p-4 rounded-lg text-center">
+                          <div className="rounded-lg border-2 border-dashed border-customgreys-dirtyGrey p-4 text-center">
                             <p>Drag & Drop your images here</p>
                             <Button variant="outline" className="mt-2" asChild>
                               <label>
@@ -246,7 +230,7 @@ const CourseEditor = () => {
                           {/* Image Display Area - Two Side-by-Side Containers */}
                           <div className="flex gap-4">
                             {/* Left: Uploaded Image (if any) */}
-                            <div className="w-1/2 bg-gray-100 p-4 rounded-lg flex items-center justify-center">
+                            <div className="flex w-1/2 items-center justify-center rounded-lg bg-customgreys-secondarybg p-4">
                               {value instanceof File && (
                                 <Image
                                   src={URL.createObjectURL(value)}
@@ -261,7 +245,7 @@ const CourseEditor = () => {
                             </div>
 
                             {/* Right: Current Image (if any) */}
-                            <div className="w-1/2 bg-gray-100 p-4 rounded-lg flex items-center justify-center">
+                            <div className="flex w-1/2 items-center justify-center rounded-lg bg-customgreys-secondarybg p-4">
                               {typeof value === "string" && value && (
                                 <Image
                                   src={value}
@@ -318,20 +302,21 @@ const CourseEditor = () => {
               <div className="mt-6">
                 <h3 className="text-xl font-semibold text-secondary-foreground mb-4">Quiz Chapter</h3>
                 <div className="space-y-4">
-                  <select
-                    onChange={(e) => {
-                      const sectionIdx = parseInt(e.target.value);
-                      setSelectedSectionIndex(sectionIdx);
-                    }}
-                    className="w-full p-2 mt-2 border border-gray-300 rounded-lg bg-customgreys-primarybg"
+                  <Select
+                    value={selectedSectionIndex !== null ? String(selectedSectionIndex) : ""}
+                    onValueChange={(v) => setSelectedSectionIndex(parseInt(v))}
                   >
-                    <option value="">Select Section to Add Quiz Chapter</option>
-                    {sections.map((section, sectionIdx) => (
-                      <option key={section.sectionId} value={sectionIdx}>
-                        Section {sectionIdx + 1}: {section.sectionTitle}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className="mt-2 w-full">
+                      <SelectValue placeholder="Select Section to Add Quiz Chapter" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sections.map((section, sectionIdx) => (
+                        <SelectItem key={section.sectionId} value={String(sectionIdx)}>
+                          Section {sectionIdx + 1}: {section.sectionTitle}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
 
                   <Button
                     type="button"
@@ -339,7 +324,7 @@ const CourseEditor = () => {
                     className="bg-primary-700 hover:bg-primary-600 mt-4"
                     disabled={selectedSectionIndex === null}
                   >
-                    <Plus class="mr-1 h-4 w-4"/>
+                    <Plus className="mr-1 h-4 w-4" />
                     Add New Quiz Chapter
                   </Button>
                 </div>

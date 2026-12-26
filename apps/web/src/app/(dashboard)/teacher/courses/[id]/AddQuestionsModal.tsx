@@ -76,7 +76,6 @@ const AddQuestionsModal = () => {
   };
 
   const onSubmit = (data: FormData) => {
-    console.log("Form data on submit:", data);
     if (selectedSectionIndexForQuiz === null) return;
 
     const newQuizQuestions = data.questions.map((question) => ({
