@@ -6,6 +6,7 @@ import fs from "fs";
 import { getVideoDuration, formatDuration } from "../../utils/getVideoDuration";
 import  { cloudinary } from "../../config/cloudinary.config";
 import { resolveViewerContext, courseHasFullAccess, hasFullCourseAccess, toPreviewCourse } from "../../utils/courseAccess";
+import { enqueueCourseIndexJob, deletePassagesForCourse } from "../ai/indexing";
 import Course from "./model";
 
 const createCourse = async (req: Request, res: Response): Promise<void> => {
@@ -264,10 +265,17 @@ const updateCourse = async (req: Request, res: Response): Promise<void> => {
           console.log("Final update data:", updateData);
           await Course.findByIdAndUpdate(courseId, updateData, { new: true });
           const updatedCourse = await Course.findById(courseId);
-          
+
+          // Covers edit, publish and unpublish — all three go through this
+          // one handler. A brand-new course has no sections yet, so this
+          // is a no-op until the first edit.
+          enqueueCourseIndexJob(courseId, userId as string).catch((error) =>
+            console.error(`Failed to queue indexing for course ${courseId}:`, error)
+          );
+
           res.json({
-            message: "Course updated successfully", 
-            data: updatedCourse 
+            message: "Course updated successfully",
+            data: updatedCourse
         });
     } catch(error) {
         console.log("<====error====>", error)
@@ -362,9 +370,13 @@ const deleteCourse = async (req: Request, res: Response): Promise<void> => {
 
         await Course.findByIdAndDelete(courseId);
 
-        res.json({ 
-            message: "Course deleted successfully", 
-            data: course 
+        deletePassagesForCourse(courseId).catch((error) =>
+            console.error(`Failed to delete passages for course ${courseId}:`, error)
+        );
+
+        res.json({
+            message: "Course deleted successfully",
+            data: course
         });
     } catch (error) {
         console.log("error===>",error);
