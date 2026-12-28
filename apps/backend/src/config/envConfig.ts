@@ -77,6 +77,14 @@ FLW_CLIENT_SECRET_KEY: secret("FLW_CLIENT_SECRET_KEY"),
 
  // Timezone for logging
  TIME_ZONE: z.string().default("Africa/Nairobi"),
+
+// AI tutor + course builder — all optional. Absence just means the AI
+// features stay off and courses keep working, same as INTERNAL_API_KEY's
+// fail-closed pattern elsewhere in this app.
+ANTHROPIC_API_KEY: z.string().optional(),
+AI_TUTOR_MODEL: z.string().optional(),
+AI_BUILDER_MODEL: z.string().optional(),
+AI_MONTHLY_BUDGET_USD: z.coerce.number().positive().default(20),
 });
 
 const parsed = envSchema.safeParse(mergedEnv);
