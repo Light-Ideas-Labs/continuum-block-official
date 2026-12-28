@@ -85,6 +85,17 @@ ANTHROPIC_API_KEY: z.string().optional(),
 AI_TUTOR_MODEL: z.string().optional(),
 AI_BUILDER_MODEL: z.string().optional(),
 AI_MONTHLY_BUDGET_USD: z.coerce.number().positive().default(20),
+
+// Tutor tuning — starting values per the spec; re-tune once the 60-question
+// launch bar is run against a real pilot course.
+AI_TUTOR_DAILY_LIMIT: z.coerce.number().int().positive().default(30),
+// Atlas Vector Search score (0-1) below which we say "not covered" instead
+// of calling the model. Placeholder until tuned against real questions.
+AI_WEAK_MATCH_THRESHOLD: z.coerce.number().min(0).max(1).default(0.5),
+// The production cluster is on the Atlas free tier for now, which caps
+// automated-embedding calls (every indexed passage, every tutor question)
+// at 3/minute cluster-wide with no payment method on file.
+AI_SEARCH_QUERIES_PER_MINUTE: z.coerce.number().int().positive().default(3),
 });
 
 const parsed = envSchema.safeParse(mergedEnv);
