@@ -41,18 +41,9 @@ export type AiCallResult = {
   outputTokens: number;
 };
 
-// The only place in the codebase that calls a model. Every caller — tutor
-// today, course builder later — goes through here so the budget switch and
-// usage recording apply no matter which feature is asking.
-export const callClaude = async (args: {
-  feature: AiFeature;
-  userId: string;
-  system: string;
-  messages: AiMessage[];
-  maxTokens: number;
-}): Promise<AiCallResult> => {
-  const { feature, userId, system, messages, maxTokens } = args;
-
+// Shared by callClaude and streamClaude: configured check, budget
+// check/warn, and resolving which model this feature uses.
+const preflight = async (feature: AiFeature): Promise<string> => {
   if (!isAiConfigured(feature)) {
     throw new AiNotConfiguredError();
   }
@@ -69,7 +60,23 @@ export const callClaude = async (args: {
     );
   }
 
-  const model = MODEL_BY_FEATURE[feature] as string;
+  return MODEL_BY_FEATURE[feature] as string;
+};
+
+// The only two places in the codebase that call a model. Every caller —
+// tutor today, course builder later — goes through one of these so the
+// budget switch and usage recording apply no matter which feature is
+// asking.
+export const callClaude = async (args: {
+  feature: AiFeature;
+  userId: string;
+  system: string;
+  messages: AiMessage[];
+  maxTokens: number;
+}): Promise<AiCallResult> => {
+  const { feature, userId, system, messages, maxTokens } = args;
+  const model = await preflight(feature);
+
   const response = await getClient().messages.create({
     model,
     max_tokens: maxTokens,
@@ -84,6 +91,41 @@ export const callClaude = async (args: {
 
   const inputTokens = response.usage.input_tokens;
   const outputTokens = response.usage.output_tokens;
+
+  await recordAiUsage({ userId, feature, model, inputTokens, outputTokens });
+
+  return { text, inputTokens, outputTokens };
+};
+
+// Streaming twin of callClaude — calls onTextDelta as tokens arrive, still
+// records usage once the full message is in, same as the non-streaming path.
+export const streamClaude = async (args: {
+  feature: AiFeature;
+  userId: string;
+  system: string;
+  messages: AiMessage[];
+  maxTokens: number;
+  onTextDelta: (delta: string) => void;
+}): Promise<AiCallResult> => {
+  const { feature, userId, system, messages, maxTokens, onTextDelta } = args;
+  const model = await preflight(feature);
+
+  const stream = getClient().messages.stream({
+    model,
+    max_tokens: maxTokens,
+    system,
+    messages: messages.map((m) => ({ role: m.role, content: m.content })),
+  });
+  stream.on("text", onTextDelta);
+
+  const finalMessage = await stream.finalMessage();
+  const text = finalMessage.content
+    .filter((block): block is Anthropic.TextBlock => block.type === "text")
+    .map((block) => block.text)
+    .join("");
+
+  const inputTokens = finalMessage.usage.input_tokens;
+  const outputTokens = finalMessage.usage.output_tokens;
 
   await recordAiUsage({ userId, feature, model, inputTokens, outputTokens });
 
