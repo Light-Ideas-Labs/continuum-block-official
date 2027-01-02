@@ -89,4 +89,32 @@ export interface AuditLogEntry {
   createdAt: string;
 }
 
+// Mirrors apps/backend/src/modules/ai/aiConversation.model.ts
+export interface TutorLessonLink {
+  courseId: string;
+  sectionId: string;
+  chapterId: string;
+  chapterTitle: string;
+}
+
+export interface TutorMessage {
+  _id: string;
+  role: "user" | "assistant";
+  content: string;
+  passageIds: string[];
+  rating: "up" | "down" | null;
+  createdAt: string;
+  // Only set client-side, from the __LINKS__ marker the tutor stream ends
+  // with — never persisted under this shape on the backend.
+  links?: TutorLessonLink[];
+}
+
+export interface TutorConversation {
+  _id: string;
+  courseId: string;
+  messages: TutorMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 

@@ -5,7 +5,7 @@ import { User } from "@clerk/nextjs/server";
 import { Clerk } from "@clerk/clerk-js";
 import { toast } from "sonner";
 
-import { Mention, TweetUser, AdminMetrics, AdminUser, Role, Permission, RolePermissionsData, AuditLogEntry } from "@/types/type";
+import { Mention, TweetUser, AdminMetrics, AdminUser, Role, Permission, RolePermissionsData, AuditLogEntry, TutorConversation } from "@/types/type";
 import { getViewAsCookie } from "@/lib/roles";
 
 const customBaseQuery = async (args: string | FetchArgs, api: BaseQueryApi, extraOptions: any) => {
@@ -65,7 +65,7 @@ const customBaseQuery = async (args: string | FetchArgs, api: BaseQueryApi, extr
 export const api = createApi({ 
   baseQuery: customBaseQuery, 
   reducerPath: "api", 
-  tagTypes: ["Users", "Courses", "Bootcamps", "CourseProgress", "Notes", "Homework", "Discussions", "Schedule", "RolePermissions"],
+  tagTypes: ["Users", "Courses", "Bootcamps", "CourseProgress", "Notes", "Homework", "Discussions", "Schedule", "RolePermissions", "AiConversations"],
 
   endpoints: (build) => ({
     /* ADMIN */
@@ -95,6 +95,26 @@ export const api = createApi({
         url: "admin/audit-log",
         params: params || undefined,
       }),
+    }),
+
+    /* AI TUTOR */
+    // The tutor's own question/answer call is a raw streamed fetch (see
+    // lib/aiTutor.ts), not an RTK Query endpoint — fetchBaseQuery doesn't
+    // give access to the response body as a stream. These two are the
+    // tutor's other, non-streaming endpoints.
+    listTutorConversations: build.query<TutorConversation[], string>({
+      query: (courseId) => `ai/courses/${courseId}/conversations`,
+      transformResponse: (response: { data: TutorConversation[] }) => response.data,
+      providesTags: ["AiConversations"],
+    }),
+
+    rateTutorMessage: build.mutation<void, { messageId: string; rating: "up" | "down" }>({
+      query: ({ messageId, rating }) => ({
+        url: `ai/messages/${messageId}/rating`,
+        method: "PUT",
+        body: { rating },
+      }),
+      invalidatesTags: ["AiConversations"],
     }),
 
     listUsers: build.query<{ users: AdminUser[]; total: number; page: number; limit: number }, { page?: number; limit?: number } | void>({
@@ -759,5 +779,8 @@ export const {
   useReplyToDiscussionPostMutation,
 
   useListMyBootcampsQuery,
+
+  useListTutorConversationsQuery,
+  useRateTutorMessageMutation,
 
 } = api;

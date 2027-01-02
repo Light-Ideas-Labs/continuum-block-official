@@ -11,6 +11,7 @@ import Loading from "@/components/Loading";
 import { useCourseProgressData } from "@/hooks/useCourseProgressData";
 import QuizContent from "./QuizContent";
 import CommentsSidebar from "@/components/CommentsSidebar";
+import TutorPanel from "@/components/TutorPanel";
 import {
   useListMyHomeworkSubmissionsQuery,
   useSubmitHomeworkMutation,
@@ -191,6 +192,11 @@ const Course = () => {
                   Assignment
                 </TabsTrigger>
               )}
+              {currentChapter?.type !== "Quiz" && (
+                <TabsTrigger className="course__tab" value="Tutor">
+                  Tutor
+                </TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent className="course__tab-content" value="Notes">
@@ -281,6 +287,12 @@ const Course = () => {
                 setIsCollapsed={setIsSidebarCollapsed}
               /> */}
             </TabsContent>
+
+            {currentChapter?.type !== "Quiz" && (
+              <TabsContent className="course__tab-content" value="Tutor">
+                <TutorPanel courseId={course._id} chapterId={currentChapter?.chapterId || ""} />
+              </TabsContent>
+            )}
           </Tabs>
 
           <Card className="course__instructor-card">

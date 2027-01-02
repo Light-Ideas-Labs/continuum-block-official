@@ -118,8 +118,11 @@ export const askTutor = async (req: Request, res: Response): Promise<void> => {
       const notCoveredText = "This course doesn't seem to cover that. Want to ask the instructor instead?";
       writeMeta(false);
       conversation.messages.push({ role: "assistant", content: notCoveredText, passageIds: [], rating: null } as any);
+      const notCoveredMessageId = conversation.messages[conversation.messages.length - 1]._id;
       await conversation.save();
-      res.end(notCoveredText);
+      res.write(notCoveredText);
+      res.write(`\n\n__LINKS__:${JSON.stringify({ messageId: notCoveredMessageId, links: [] })}`);
+      res.end();
       return;
     }
 
@@ -173,9 +176,10 @@ export const askTutor = async (req: Request, res: Response): Promise<void> => {
       .map((m) => ({ courseId: m.courseId, sectionId: m.sectionId, chapterId: m.chapterId, chapterTitle: m.chapterTitle }));
 
     conversation.messages.push({ role: "assistant", content: displayText.trim(), passageIds: citedIds, rating: null } as any);
+    const assistantMessageId = conversation.messages[conversation.messages.length - 1]._id;
     await conversation.save();
 
-    res.write(`\n\n__LINKS__:${JSON.stringify(links)}`);
+    res.write(`\n\n__LINKS__:${JSON.stringify({ messageId: assistantMessageId, links })}`);
     res.end();
   } catch (error) {
     console.error("Tutor request failed:", error);
